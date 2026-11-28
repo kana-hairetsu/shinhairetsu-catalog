@@ -79,7 +79,7 @@ const scale = (labels, i) => labels.map((t, j) => ({ t, on: j === i }));
 
         <LayoutNotes id={l.id} color={g.color} />
 
-        {l.anim && <Heatmap id={l.anim} geometry={l.geometry} />}
+        {l.anim && <Heatmap ids={[l.anim, 'qwerty']} geometries={[l.geometry, 'row']} />}
 
         {l.anim && <TypingPlayer ids={[l.anim, 'qwerty']} geometries={[l.geometry, 'row']} />}
 

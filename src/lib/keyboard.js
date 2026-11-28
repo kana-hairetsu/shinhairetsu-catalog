@@ -78,6 +78,13 @@ const STENO_LEFT = ['L#', 'LS', 'LT', 'LK', 'LN', 'LY', 'LI', 'LA', 'LU', 'Ln', 
 const STENO_RIGHT = ['RS', 'RT', 'RK', 'RN', 'RY', 'RI', 'RA', 'RU', 'Rn', 'Rt', 'Rk', 'R*'];
 
 export const KEY_UNIT = 29.4;
+/** ホームポジションの目印（QWERTYの F・J にある突起）。配列図・ヒートマップ・動画で共通 */
+export const HOMING = new Set(['f', 'j']);
+/** 目印の線の座標。キーの下端近くに短い横線を引く（x, y, w, H はキーの描画位置と大きさ） */
+export const homingBar = (x, y, w, H) => ({
+  x1: (x + w / 2 - 4.5).toFixed(1), x2: (x + w / 2 + 4.5).toFixed(1),
+  y1: (y + H - 3).toFixed(1), y2: (y + H - 3).toFixed(1),
+});
 export const KEY_SIZE = 27;
 /** キーの描画上の高さ。縦長キー（速記の S・U など）は h 段ぶんになる */
 export const keyHeight = k => (k.h ?? 1) * KEY_UNIT - (KEY_UNIT - KEY_SIZE);

@@ -1,5 +1,5 @@
 ---
-import { buildBoard, boardSize, KEY_UNIT, KEY_SIZE, keyHeight } from '../lib/keyboard.js';
+import { buildBoard, boardSize, KEY_UNIT, KEY_SIZE, keyHeight, HOMING, homingBar } from '../lib/keyboard.js';
 
 const { rows, subRows = null, geometry = 'row', color = 'var(--gc)', label = '配列図', lit = [] } = Astro.props;
 // lit … 色をつけるキーID（運指例で「押すキー」を示す）
@@ -17,6 +17,8 @@ const size = keys ? boardSize(keys) : null;
       const H = keyHeight(k);
       const cx = x + w / 2;
       const hit = on.has(k.id);
+      // ホームポジションの目印（F・J）
+      const bar = HOMING.has(k.id) ? homingBar(x, y, w, H) : null;
       return (
         <>
           <rect x={x.toFixed(1)} y={y.toFixed(1)} width={w.toFixed(1)} height={H.toFixed(1)}
@@ -34,6 +36,7 @@ const size = keys ? boardSize(keys) : null;
                       text-anchor="middle" font-family="serif"
                       fill={hit ? '#fff' : (k.dim ? '#A5A49C' : color)}>{k.l}</text>
           )}
+          {bar && <line {...bar} stroke={hit ? '#fff' : '#8A897F'} stroke-width="1.6" stroke-linecap="round" />}
         </>
       );
     })}
