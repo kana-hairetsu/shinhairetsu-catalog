@@ -252,6 +252,8 @@ def main():
                 # 独自のローマ字テーブルを kana_direct 形式で書いた配列（ピアノ配列など）は、
                 # 盤面にかなではなく英字を刷る
                 labels, subs = dict(c["labels"]), {}
+            # 機能キーなど、配列定義に無い刻印（薙刀式の ← → BS など）を足す
+            labels.update(c.get("extra_labels", {}))
             prefix = c.get("prefix") or {}
             acts = actions_kana(td, clip, lay, prefix)
             full_strokes = td.keystrokes_kana(full, lay)

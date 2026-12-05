@@ -330,11 +330,18 @@
   },
   {
     "id": "naginata",
-    "name": "薙刀式",
+    "name": "薙刀式v17",
     "genre": "かな系",
     "color": "#3D7268",
     "mode": "kana",
     "geometry": "ortho",
-    "json": "layouts/naginata.json"
+    "json": "layouts/naginata.json",
+    "extra_labels": {
+      "q": "小",
+      "t": "←",
+      "y": "→",
+      "u": "BS",
+      "space": "スペース（シフト）"
+    }
   }
 ]
