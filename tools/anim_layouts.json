@@ -327,5 +327,14 @@
         "l": "゛"
       }
     }
+  },
+  {
+    "id": "naginata",
+    "name": "薙刀式",
+    "genre": "かな系",
+    "color": "#3D7268",
+    "mode": "kana",
+    "geometry": "ortho",
+    "json": "layouts/naginata.json"
   }
 ]

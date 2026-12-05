@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import LayoutCard from '../components/LayoutCard.astro';
-import { byGenre, LAYOUTS } from '../lib/data.js';
+import { byGenre, LISTED } from '../lib/data.js';
 
 const sections = byGenre().filter(g => g.layouts.length > 0);
 const asOf = '2026年10月1日';
@@ -15,7 +15,7 @@ const asOf = '2026年10月1日';
       <p class="catch head-font">日本語をもっと快適に入力しよう！</p>
       <p class="lede">脱QWERTYを考え始めた人のための<br />新しい入力方法（論理配列）を集めたカタログです</p>
       <a class="cta" href="#genres">配列を見てみる</a>
-      <p class="asof">{asOf}現在　全{LAYOUTS.length}配列を掲載</p>
+      <p class="asof">{asOf}現在　全{LISTED.length}配列を掲載</p>
     </header>
 
     <nav class="index" id="genres" aria-label="ジャンル">

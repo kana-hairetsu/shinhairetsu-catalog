@@ -44,6 +44,8 @@ function shape(r) {
           return { title: (title || '').trim(), href: (href || '').trim() };
         })
       : [],
+    // status=draft の配列は詳細ページだけを作り、一覧・掲載数・前後リンクには出さない（作者確認用）
+    draft: r.status === 'draft',
     aimIndex: r.q13 === '' ? null : Number(r.q13),
     learnIndex: r.q21 === '' ? null : Number(r.q21),
   };
@@ -51,6 +53,8 @@ function shape(r) {
 
 export const GENRES = genres;
 export const LAYOUTS = parseCsv(raw).map(shape);
+/** 一覧に載せる配列（下書きを除く） */
+export const LISTED = LAYOUTS.filter(l => !l.draft);
 
 const collator = new Intl.Collator('ja');
 
@@ -58,7 +62,7 @@ const collator = new Intl.Collator('ja');
 export function byGenre() {
   return GENRES.map(g => ({
     ...g,
-    layouts: LAYOUTS.filter(l => l.genre === g.id).sort((a, b) => collator.compare(a.kana, b.kana)),
+    layouts: LISTED.filter(l => l.genre === g.id).sort((a, b) => collator.compare(a.kana, b.kana)),
   }));
 }
 
@@ -68,14 +72,19 @@ export function genreOf(id) {
 
 /** 同じジャンル内の前後（五十音順）。端では null */
 export function neighbours(layout) {
-  const list = LAYOUTS.filter(l => l.genre === layout.genre)
+  // 下書きのページからは前後の掲載中の配列へ進めるが、掲載中のページから下書きへは進まない
+  const list = LAYOUTS.filter(l => l.genre === layout.genre && (!l.draft || l.id === layout.id))
                       .sort((a, b) => collator.compare(a.kana, b.kana));
   const i = list.findIndex(l => l.id === layout.id);
   return { prev: list[i - 1] ?? null, next: list[i + 1] ?? null };
 }
 
+/** proxy が「主催者」なら、主催者が公式資料から要約した代理掲載 */
+const isOrganizer = l => l.proxy === '主催者';
+
 /** 各設問の下に出す出典表記。代理入力なら入力者名を名乗る */
 export function attribution(l) {
+  if (isOrganizer(l)) return '作者の公式マニュアル・公式ページの記述を、主催者が要約したものです。';
   return l.proxy
     ? `代理入力者（${l.proxy}）からの申告によります。`
     : '作者ご本人による自己申告です。';
@@ -83,6 +92,7 @@ export function attribution(l) {
 
 /** 本文末尾の注記 */
 export function respondentNote(l) {
+  if (isOrganizer(l)) return 'この配列は主催者が代理で掲載しています。各設問の回答は、作者の公式マニュアルと公式ページの記述を主催者が要約したもので、作者ご本人のご回答ではありません。';
   return l.proxy
     ? `この配列の情報は代理入力者（${l.proxy}）にご回答いただいたものです。`
     : 'この配列の情報は作者ご本人にご回答いただいたものです。';

@@ -5,7 +5,7 @@ import '../styles/global.css';
    既定は非公開モードで、検索エンジンに載らず、確認用の帯が出る。 */
 const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
 
-const { title, description = '日本語をより快適に打つための配列を集めたカタログです。', crumb = null } = Astro.props;
+const { title, description = '日本語をより快適に打つための配列を集めたカタログです。', crumb = null, draft = false } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="ja">
@@ -14,7 +14,7 @@ const { title, description = '日本語をより快適に打つための配列�
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  {!indexable && <meta name="robots" content="noindex, nofollow, noarchive" />}
+  {(!indexable || draft) && <meta name="robots" content="noindex, nofollow, noarchive" />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
@@ -24,6 +24,12 @@ const { title, description = '日本語をより快適に打つための配列�
   {!indexable && (
     <div class="preflight">
       この版は<b>公開前の確認用</b>です。掲載内容は確定していません。URLの転載はお控えください。
+    </div>
+  )}
+
+  {draft && (
+    <div class="preflight">
+      このページは<b>掲載前の確認用</b>です。トップページの一覧にはまだ載っていません。URLの転載はお控えください。
     </div>
   )}
 

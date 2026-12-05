@@ -25,7 +25,7 @@ const chordData = Object.entries(CHORDS)
 
 const scale = (labels, i) => labels.map((t, j) => ({ t, on: j === i }));
 ---
-<Base title={`${l.name}｜新配列カタログ`} description={l.q31} crumb={crumb}>
+<Base title={`${l.name}｜新配列カタログ`} description={l.q31} crumb={crumb} draft={l.draft}>
   <main class="wrap" style={`--gc:${g.color}`}>
     <header class="head">
       <div class="genre">{g.name}</div>
