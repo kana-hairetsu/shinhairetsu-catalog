@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import LayoutCard from '../components/LayoutCard.astro';
-import { byGenre, LISTED } from '../lib/data.js';
+import { byGenre, LISTED, LATEST_UPDATE } from '../lib/data.js';
 
 const sections = byGenre().filter(g => g.layouts.length > 0);
-const asOf = '2026年10月1日';
+// 掲載中の配列のうち、いちばん新しい最終更新日（layouts.csv の updated 列）
+const asOf = LATEST_UPDATE;
 ---
 <Base title="新配列カタログ" description="日本語をもっと快適に入力しよう！脱QWERTYを考え始めた人のための、新しい入力方法（論理配列）を集めたカタログです。">
   <main class="wrap">

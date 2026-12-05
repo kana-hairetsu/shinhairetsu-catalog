@@ -56,6 +56,16 @@ export const LAYOUTS = parseCsv(raw).map(shape);
 /** 一覧に載せる配列（下書きを除く） */
 export const LISTED = LAYOUTS.filter(l => !l.draft);
 
+/** 掲載中の配列の「最終更新日」のうち、いちばん新しい日付（トップページの「◯◯現在」に使う） */
+export const LATEST_UPDATE = (() => {
+  const key = s => {
+    const m = /(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(s ?? '');
+    return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0;
+  };
+  return LISTED.map(l => l.updated).filter(s => key(s))
+    .sort((a, b) => key(b) - key(a))[0] ?? '';
+})();
+
 const collator = new Intl.Collator('ja');
 
 /** ジャンル別・五十音順。掲載順はここだけで決まる */
