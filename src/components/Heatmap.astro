@@ -3,18 +3,17 @@
  * 打鍵の偏り（ヒートマップ）。
  * ids には比較したい配列を並べる（先頭が主役、通常は基準として qwerty を添える）。
  * 「タイピングのようす」と同じく、左右に並べて見比べられるようにする。
- * 色の濃さは既定では並べた配列すべてで共通の基準（最多キーの回数）を使うので、図どうしで濃さを比べられる。
- * scaleToggle を付けると、「配列ごとの基準」（各配列の最多キー＝最も濃い色）に切り替えるボタンを出す。
+ * 色の濃さは、既定ではそれぞれの配列の最多キーの回数を基準にする（配列の中での偏りが見やすい）。
+ * ownScale={false} のとき（ローマ字系）は、並べた配列すべてで共通の基準を使い、図どうしで濃さを比べられるようにする。
  */
 import HEAT from '../data/heat.json';
 import { boardFromLabels, boardSize, KEY_UNIT, KEY_SIZE, keyHeight, HOMING, homingBar } from '../lib/keyboard.js';
 
-const { ids = [], geometries = [], title = '打鍵の偏り', scaleToggle = false } = Astro.props;
+const { ids = [], geometries = [], title = '打鍵の偏り', ownScale = true } = Astro.props;
 // 同じ配列が2回並ばないようにする（QWERTYのページなど）
 const list = ids.map((id, i) => ({ id, geometry: geometries[i] ?? 'row', d: HEAT[id] }))
   .filter((x, i, a) => x.d && a.findIndex(y => y.id === x.id) === i);
 const compare = list.length > 1;
-const toggle = compare && scaleToggle;
 
 // これより少ない打鍵回数のキーは色を付けない（白のまま）
 const MIN_COUNT = 5;
@@ -32,45 +31,33 @@ const nf = n => n.toLocaleString('ja-JP');
 
 const panels = list.map(({ id, geometry, d }) => {
   const to = hex(d.color);
-  // own: この配列だけの最多キーの回数（「配列ごとの基準」で使う）
-  const own = Math.max(...Object.values(d.heat), 1);
-  const paint = (n, base) => {
-    const t = n >= MIN_COUNT ? curve(n / base) : 0;
-    return { fill: t ? mix(to, t) : '#FFFFFF', ink: t > 0.62 ? '#FBFAF7' : '#23262A',
-             bar: t > 0.62 ? '#FBFAF7' : '#8A897F' };
-  };
+  // 色の濃さの基準：配列ごと（この配列の最多キー）か、並べた図に共通（max）か
+  const base = ownScale ? Math.max(...Object.values(d.heat), 1) : max;
   const keys = boardFromLabels(d.labels, d.subs, geometry, Object.keys(d.heat)).map(k => {
     const n = d.heat[k.id] ?? 0;
-    return { ...k, n, c: paint(n, max), o: paint(n, own) };
+    const t = n >= MIN_COUNT ? curve(n / base) : 0;
+    return { ...k, n, fill: t ? mix(to, t) : '#FFFFFF', light: t > 0.62 };
   });
   const sum = d.hands.L + d.hands.R + d.hands.thumb;
   const pct = n => sum ? Math.round(n / sum * 1000) / 10 : 0;
-  const legendOf = base => [0, 0.25, 0.5, 0.75, 1].map(t => ({
+  const legend = [0, 0.25, 0.5, 0.75, 1].map(t => ({
     fill: t ? mix(to, curve(t)) : '#FFFFFF',
     label: Math.round(base * t).toLocaleString('ja-JP'),
   }));
-  return { id, d, keys, size: boardSize(keys), pct, own, legend: legendOf(max), legendOwn: legendOf(own) };
+  return { id, d, keys, size: boardSize(keys), pct, legend, base };
 });
 const first = panels[0]?.d;
 ---
 {panels.length > 0 && (
-  <section class="heat" data-scale="own">
+  <section class="heat">
     <h2 class="mincho">{title}</h2>
     <div class="src">
       夏目漱石『吾輩は猫である』の冒頭 全{nf(first.chars)}字を打ったときの、キーごとの打鍵回数です（下の「タイピングのようす」と同じお題文です）。
       濃いキーほど多く使います。同時押しに使うキーは、その回数分だけ数えています。打鍵回数が{MIN_COUNT}回に満たないキーは色を付けていません。
-      {compare && <>比較のため、QWERTYローマ字を並べています。</>}
-      {compare && <span class="m-common"><b>色の濃さは並べた図に共通の基準（最多 {nf(max)}回）</b>で塗っているので、図どうしで濃さを見比べられます。</span>}
-      {toggle && <span class="m-own"><b>色の濃さはそれぞれの配列の最多キーを基準</b>に塗っているので、配列の中でどのキーに偏っているかが見やすくなります（図どうしの濃さは比べられません）。</span>}
+      {compare && <>比較のため、QWERTYローマ字を並べています。{ownScale
+        ? <><b>色の濃さはそれぞれの配列の最多キーを基準</b>に塗っているので、配列の中でどのキーに偏っているかが見やすくなっています（左右の図どうしで、濃さは比べられません）。</>
+        : <><b>色の濃さは並べた図に共通の基準（最多 {nf(max)}回）</b>で塗っているので、図どうしで濃さを見比べられます。</>}</>}
     </div>
-
-    {toggle && (
-      <div class="heat-scale" role="group" aria-label="色の濃さの基準">
-        <span class="heat-scale-label">色の基準</span>
-        <button type="button" data-mode="common" aria-pressed="false">QWERTYと共通</button>
-        <button type="button" data-mode="own" aria-pressed="true">配列ごと</button>
-      </div>
-    )}
 
     <div class={compare ? 'grid' : ''}>
       {panels.map(p => (
@@ -90,16 +77,13 @@ const first = panels[0]?.d;
                   <g>
                     <title>{`${nf(k.n)}回（${p.pct(k.n)}%）`}</title>
                     <rect x={x.toFixed(1)} y={y.toFixed(1)} width={w.toFixed(1)} height={H.toFixed(1)}
-                          rx="2.5" fill={k.c.fill} stroke="#B4B3AB"
-                          style={toggle ? `--c:${k.c.fill};--o:${k.o.fill}` : undefined} />
+                          rx="2.5" fill={k.fill} stroke="#B4B3AB" />
                     {k.l && (
                       <text x={(x + w / 2).toFixed(1)} y={(y + H / 2 + 4.4).toFixed(1)}
                             font-size={k.l.length > 1 ? 11 : 12.5} text-anchor="middle"
-                            font-family="serif" fill={k.c.ink}
-                            style={toggle ? `--c:${k.c.ink};--o:${k.o.ink}` : undefined}>{k.l}</text>
+                            font-family="serif" fill={k.light ? '#FBFAF7' : '#23262A'}>{k.l}</text>
                     )}
-                    {bar && <line {...bar} stroke={k.c.bar}
-                                  style={toggle ? `--c:${k.c.bar};--o:${k.o.bar}` : undefined}
+                    {bar && <line {...bar} stroke={k.light ? '#FBFAF7' : '#8A897F'}
                                   stroke-width="1.6" stroke-linecap="round" />}
                   </g>
                 );
@@ -107,18 +91,11 @@ const first = panels[0]?.d;
             </svg>
 
             <figcaption>
-              <div class="key m-common">
+              <div class="key">
                 <span>少ない</span>
                 {p.legend.map(l => <i style={`background:${l.fill}`} title={`${l.label}回`}></i>)}
-                <span>多い（{nf(max)}回）</span>
+                <span>多い（{nf(p.base)}回）</span>
               </div>
-              {toggle && (
-                <div class="key m-own">
-                  <span>少ない</span>
-                  {p.legendOwn.map(l => <i style={`background:${l.fill}`} title={`${l.label}回`}></i>)}
-                  <span>多い（{nf(p.own)}回）</span>
-                </div>
-              )}
             </figcaption>
           </figure>
 
@@ -143,32 +120,8 @@ const first = panels[0]?.d;
   </section>
 )}
 
-{toggle && (
-  <script>
-    document.querySelectorAll('.heat[data-scale]').forEach(sec => {
-      const btns = sec.querySelectorAll('.heat-scale button');
-      btns.forEach(b => b.addEventListener('click', () => {
-        sec.dataset.scale = b.dataset.mode;
-        btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      }));
-    });
-  </script>
-)}
-
 <style>
 .heat{margin-bottom:44px}
-/* 色の基準の切り替え（common＝QWERTYと共通／own＝配列ごと） */
-.heat[data-scale="common"] .m-own{display:none}
-.heat[data-scale="own"] .m-common{display:none}
-.heat[data-scale="own"] rect[style]{fill:var(--o)}
-.heat[data-scale="own"] text[style]{fill:var(--o)}
-.heat[data-scale="own"] line[style]{stroke:var(--o)}
-.heat-scale{display:flex;align-items:center;gap:0;margin:-6px 0 16px;font-size:12px}
-.heat-scale-label{color:var(--ink-soft);margin-right:10px}
-.heat-scale button{font:inherit;padding:5px 14px;border:1px solid var(--rule-strong);background:#fff;
-  color:var(--ink-soft);cursor:pointer}
-.heat-scale button + button{border-left:0}
-.heat-scale button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .heat > h2{font-size:20px;font-weight:700;letter-spacing:.05em;
   border-bottom:2px solid var(--ink);padding-bottom:7px;margin-bottom:6px}
 .heat .src{font-size:11.5px;color:var(--ink-soft);margin-bottom:18px;line-height:1.7}
