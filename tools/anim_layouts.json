@@ -82,6 +82,27 @@
     }
   },
   {
+    "id": "yamato",
+    "name": "大和配列",
+    "genre": "ローマ字系",
+    "color": "#1B3A5C",
+    "mode": "romaji",
+    "geometry": "row",
+    "rows": [
+      "myrwpxlqc'",
+      "kstnhfaoie",
+      "zdbgjvu-,."
+    ],
+    "num": "1234567890;",
+    "extra": {
+      "/": "'",
+      "「": "[",
+      "」": "]",
+      "！": "rshift+1",
+      "？": "lshift+'"
+    }
+  },
+  {
     "id": "battou",
     "name": "抜刀式",
     "genre": "かな系",

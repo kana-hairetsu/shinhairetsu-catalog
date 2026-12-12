@@ -94,7 +94,7 @@ const isOrganizer = l => l.proxy === '主催者';
 
 /** 各設問の下に出す出典表記。代理入力なら入力者名を名乗る */
 export function attribution(l) {
-  if (isOrganizer(l)) return '作者の公式マニュアル・公式ページの記述を、主催者が要約したものです。';
+  if (isOrganizer(l)) return '作者の公式資料（公式ページ・マニュアル・解説記事など）の記述を、主催者が要約したものです。';
   return l.proxy
     ? `代理入力者（${l.proxy}）からの申告によります。`
     : '作者ご本人による自己申告です。';
@@ -102,7 +102,7 @@ export function attribution(l) {
 
 /** 本文末尾の注記 */
 export function respondentNote(l) {
-  if (isOrganizer(l)) return 'この配列は主催者が代理で掲載しています。各設問の回答は、作者の公式マニュアルと公式ページの記述を主催者が要約したもので、作者ご本人のご回答ではありません。';
+  if (isOrganizer(l)) return 'この配列は主催者が代理で掲載しています。各設問の回答は、作者の公式資料（公式ページ・マニュアル・解説記事など）の記述を主催者が要約したもので、作者ご本人のご回答ではありません。';
   return l.proxy
     ? `この配列の情報は代理入力者（${l.proxy}）にご回答いただいたものです。`
     : 'この配列の情報は作者ご本人にご回答いただいたものです。';
